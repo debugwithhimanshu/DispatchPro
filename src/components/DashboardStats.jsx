@@ -3,7 +3,8 @@ import React from 'react';
 export default function DashboardStats({
   selectedStrategyData,
   baselineData,
-  improvement
+  improvement,
+  config
 }) {
   const metrics = selectedStrategyData?.metrics || {};
   const totalPackages = metrics.totalAssignedPackages || 0;
@@ -13,8 +14,18 @@ export default function DashboardStats({
   const lateStops = metrics.totalLateStops || 0;
   const unassignedCount = metrics.unassignedStops?.length || 0;
 
+  const fuelCost = config?.fuelCost ?? 10;
+  const fixedCost = config?.fixedCost ?? 50;
+  const routes = selectedStrategyData?.routes || [];
+  const activeRoutesCount = routes.filter(r => r.orderedStops && r.orderedStops.length > 0).length || routes.length || 0;
+  const totalCost = typeof totalDistance === 'number'
+    ? (totalDistance * fuelCost + activeRoutesCount * fixedCost)
+    : '--';
+  const fuelCostTotal = typeof totalDistance === 'number' ? totalDistance * fuelCost : 0;
+  const fixedCostTotal = activeRoutesCount * fixedCost;
+
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-0 border border-theme-border bg-theme-surface mb-6 divide-y lg:divide-y-0 lg:divide-x divide-theme-border transition-colors">
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-0 border border-theme-border bg-theme-surface mb-6 divide-y lg:divide-y-0 lg:divide-x divide-theme-border transition-colors">
       {/* Metric 1: Packages Delivered */}
       <div className="p-4 sm:p-5">
         <div className="text-[11px] font-mono uppercase tracking-widest text-theme-muted mb-1">
@@ -65,10 +76,28 @@ export default function DashboardStats({
         </div>
       </div>
 
-      {/* Metric 3: Time-Window Status */}
+      {/* Metric 3: Fleet Operational Cost */}
       <div className="p-4 sm:p-5">
         <div className="text-[11px] font-mono uppercase tracking-widest text-theme-muted mb-1">
-          03 / Time-Window Status
+          03 / Est. Fleet Cost
+        </div>
+        <div className="flex items-baseline space-x-1.5 tabular-nums">
+          <span className="text-3xl sm:text-4xl font-extrabold text-theme-text tracking-tight">
+            {typeof totalCost === 'number' ? `₹${totalCost.toLocaleString('en-IN')}` : totalCost}
+          </span>
+          <span className="text-xs font-mono text-theme-muted">
+            INR
+          </span>
+        </div>
+        <div className="mt-2 text-xs font-mono text-theme-muted">
+          Fuel: ₹{fuelCostTotal.toLocaleString('en-IN')} + Fixed: ₹{fixedCostTotal.toLocaleString('en-IN')}
+        </div>
+      </div>
+
+      {/* Metric 4: Time-Window Status */}
+      <div className="p-4 sm:p-5">
+        <div className="text-[11px] font-mono uppercase tracking-widest text-theme-muted mb-1">
+          04 / Time-Window Status
         </div>
         <div className="flex items-baseline space-x-1.5 tabular-nums">
           <span className={`text-3xl sm:text-4xl font-extrabold tracking-tight ${
@@ -89,10 +118,10 @@ export default function DashboardStats({
         </div>
       </div>
 
-      {/* Metric 4: Unassigned Deliveries */}
+      {/* Metric 5: Unassigned Deliveries */}
       <div className="p-4 sm:p-5">
         <div className="text-[11px] font-mono uppercase tracking-widest text-theme-muted mb-1">
-          04 / Unassigned Demand
+          05 / Unassigned Demand
         </div>
         <div className="flex items-baseline space-x-1.5 tabular-nums">
           <span className={`text-3xl sm:text-4xl font-extrabold tracking-tight ${

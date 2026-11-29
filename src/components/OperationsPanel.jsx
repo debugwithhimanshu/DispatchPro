@@ -1,5 +1,5 @@
-import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import React, { useRef } from 'react';
+import { ArrowRight, RotateCcw, Bookmark, Download, Upload, FileJson } from 'lucide-react';
 
 export default function OperationsPanel({
   config,
@@ -10,8 +10,14 @@ export default function OperationsPanel({
   currentScenario,
   optimizationResult,
   selectedStrategyData,
-  onOptimize
+  onOptimize,
+  onResetToDefault,
+  onOpenSavedPlans,
+  onDownloadPDF,
+  onExportFullPlan,
+  onImportFullPlan
 }) {
+  const planFileInputRef = useRef(null);
   const metrics = selectedStrategyData?.metrics || {};
   const activeStops = metrics.totalStopsCount || 0;
   const assignedPkgs = metrics.totalAssignedPackages || 0;
@@ -79,6 +85,34 @@ export default function OperationsPanel({
               min="0"
               value={config.serviceTime}
               onChange={(e) => onUpdateConfig('serviceTime', parseInt(e.target.value, 10) || 0)}
+              className="w-full px-2.5 py-1.5 border border-theme-border bg-theme-secondary text-theme-text font-bold focus:border-theme-accent focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] uppercase tracking-wider text-theme-muted mb-1">
+              Fuel Cost (₹/u)
+            </label>
+            <input
+              type="number"
+              min="0"
+              step="1"
+              value={config.fuelCost ?? 10}
+              onChange={(e) => onUpdateConfig('fuelCost', Math.max(0, parseFloat(e.target.value) || 0))}
+              className="w-full px-2.5 py-1.5 border border-theme-border bg-theme-secondary text-theme-text font-bold focus:border-theme-accent focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] uppercase tracking-wider text-theme-muted mb-1">
+              Fixed Cost (₹)
+            </label>
+            <input
+              type="number"
+              min="0"
+              step="5"
+              value={config.fixedCost ?? 50}
+              onChange={(e) => onUpdateConfig('fixedCost', Math.max(0, parseFloat(e.target.value) || 0))}
               className="w-full px-2.5 py-1.5 border border-theme-border bg-theme-secondary text-theme-text font-bold focus:border-theme-accent focus:outline-none"
             />
           </div>
@@ -163,8 +197,8 @@ export default function OperationsPanel({
         </div>
       </div>
 
-      {/* 4. Primary Action Button */}
-      <div className="pt-2">
+      {/* 4. Primary Actions */}
+      <div className="pt-2 space-y-2">
         <button
           onClick={onOptimize}
           className="w-full inline-flex items-center justify-center gap-2 bg-theme-accent hover:bg-theme-accentHover text-theme-surface py-2.5 px-4 text-xs font-mono uppercase tracking-widest font-semibold transition-colors shadow-2xs"
@@ -172,6 +206,78 @@ export default function OperationsPanel({
           <span>Recalculate Optimizer</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
+
+        <div className="grid grid-cols-2 gap-2">
+          {onOpenSavedPlans && (
+            <button
+              onClick={onOpenSavedPlans}
+              className="inline-flex items-center justify-center gap-1.5 border border-theme-border bg-theme-secondary hover:bg-theme-surface py-2 px-2 text-xs font-mono uppercase tracking-wider font-semibold text-theme-text transition-colors"
+              title="Save snapshot, load or compare plans"
+            >
+              <Bookmark className="w-3.5 h-3.5 text-theme-accent" />
+              <span>Saved Plans</span>
+            </button>
+          )}
+
+          {onDownloadPDF && (
+            <button
+              onClick={onDownloadPDF}
+              className="inline-flex items-center justify-center gap-1.5 border border-theme-border bg-theme-secondary hover:bg-theme-surface py-2 px-2 text-xs font-mono uppercase tracking-wider font-semibold text-theme-text transition-colors"
+              title="Download Driver Manifest PDF"
+            >
+              <Download className="w-3.5 h-3.5 text-theme-accent" />
+              <span>Manifest PDF</span>
+            </button>
+          )}
+        </div>
+
+        {/* Full Plan Export / Import */}
+        <div className="grid grid-cols-2 gap-2">
+          {onExportFullPlan && (
+            <button
+              onClick={onExportFullPlan}
+              className="inline-flex items-center justify-center gap-1.5 border border-theme-border bg-theme-surface hover:bg-theme-elevated py-2 px-2 text-xs font-mono uppercase tracking-wider font-semibold text-theme-text transition-colors"
+              title="Export complete plan JSON file"
+            >
+              <FileJson className="w-3.5 h-3.5 text-theme-accent" />
+              <span>Export Plan</span>
+            </button>
+          )}
+
+          {onImportFullPlan && (
+            <>
+              <input
+                type="file"
+                ref={planFileInputRef}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) onImportFullPlan(file);
+                  e.target.value = '';
+                }}
+                accept=".json,application/json"
+                className="hidden"
+              />
+              <button
+                onClick={() => planFileInputRef.current?.click()}
+                className="inline-flex items-center justify-center gap-1.5 border border-theme-border bg-theme-surface hover:bg-theme-elevated py-2 px-2 text-xs font-mono uppercase tracking-wider font-semibold text-theme-text transition-colors"
+                title="Import complete plan JSON file"
+              >
+                <Upload className="w-3.5 h-3.5 text-theme-accent" />
+                <span>Import Plan</span>
+              </button>
+            </>
+          )}
+        </div>
+
+        {onResetToDefault && (
+          <button
+            onClick={onResetToDefault}
+            className="w-full inline-flex items-center justify-center gap-2 border border-theme-border bg-theme-surface hover:bg-theme-accentBg hover:text-theme-error hover:border-theme-error py-2 px-3 text-xs font-mono uppercase tracking-wider font-medium text-theme-muted transition-colors"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Reset to Default Data</span>
+          </button>
+        )}
       </div>
     </div>
   );

@@ -1,21 +1,28 @@
 import React from 'react';
-import { PlayCircle, Printer } from 'lucide-react';
+import { PlayCircle, Printer, Bookmark } from 'lucide-react';
 import ThemeToggle from './ThemeToggle.jsx';
 
 export default function Header({
   activeTab,
   setActiveTab,
-  onRunAcceptanceTests
+  onRunAcceptanceTests,
+  onOpenSavedPlans
 }) {
   return (
     <header className="no-print bg-theme-surface border-b border-theme-border sticky top-0 z-40 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14">
-          {/* Left: Geometric Depot Symbol + Wordmark + H04 Badge */}
+          {/* Left: Brand Icon + Wordmark + H04 Badge */}
           <div className="flex items-center space-x-3">
             <div className="flex items-center space-x-2">
-              <div className="w-6 h-6 border-2 border-theme-text flex items-center justify-center bg-theme-surface">
-                <div className="w-2 h-2 bg-theme-accent" />
+              <div className="w-7 h-7 rounded-md bg-[#181916] flex items-center justify-center border border-theme-border shadow-2xs overflow-hidden shrink-0">
+                <svg viewBox="0 0 64 64" className="w-5 h-5" fill="none">
+                  <path d="M 20 44 L 46 18 L 46 44 Z" stroke="#C65332" strokeWidth="4.5" strokeLinejoin="round" strokeLinecap="round" />
+                  <circle cx="46" cy="18" r="4.5" fill="#48A89A" stroke="#F4F0E8" strokeWidth="2" />
+                  <circle cx="46" cy="44" r="4.5" fill="#E27A55" stroke="#F4F0E8" strokeWidth="2" />
+                  <rect x="14" y="38" width="12" height="12" fill="#F4F0E8" stroke="#181916" strokeWidth="2" />
+                  <rect x="18" y="42" width="4" height="4" fill="#C65332" />
+                </svg>
               </div>
               <span className="font-bold text-base tracking-tight text-theme-text font-sans">
                 DISPATCH<span className="font-light text-theme-accent">PRO</span>
@@ -77,6 +84,18 @@ export default function Header({
                 <span>Print Sheet</span>
               </button>
             </nav>
+
+            {/* Saved Plans Button */}
+            {onOpenSavedPlans && (
+              <button
+                onClick={onOpenSavedPlans}
+                className="hidden sm:inline-flex items-center space-x-1.5 px-2.5 py-1.5 transition-colors uppercase tracking-wider text-[11px] font-semibold border border-theme-border bg-theme-surface hover:bg-theme-secondary text-theme-text"
+                title="Saved Plans Archive & Compare"
+              >
+                <Bookmark className="w-3.5 h-3.5 text-theme-accent" />
+                <span>Plans</span>
+              </button>
+            )}
 
             {/* Appearance Mode Selector */}
             <ThemeToggle />

@@ -1,0 +1,19 @@
+{
+  "short_name": "DispatchPro",
+  "name": "DispatchPro — Delivery Route & Assignment Optimizer",
+  "description": "Offline-first delivery route & assignment optimizer for Sobhasaria Hackfest 2026",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#181916",
+  "theme_color": "#C65332",
+  "display": "standalone",
+  "orientation": "any",
+  "scope": "/"
+}

@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Plus, Trash2, Ban, CheckCircle } from 'lucide-react';
+import { Plus, Trash2, Ban, CheckCircle, Undo2, Redo2, Download, Upload } from 'lucide-react';
 import { exportToCSV, exportToJSON, parseCSV, parseJSON } from '../utils/csv.js';
 
 export default function StopsEditor({
@@ -8,12 +8,20 @@ export default function StopsEditor({
   onAddStop,
   onDeleteStop,
   onResetStops,
+  onResetToDefault,
   onImportStops,
   validationErrors,
   failedStopIds,
-  onToggleFailed
+  onToggleFailed,
+  canUndo = false,
+  canRedo = false,
+  onUndo,
+  onRedo,
+  onExportFullPlan,
+  onImportFullPlan
 }) {
   const fileInputRef = useRef(null);
+  const planFileInputRef = useRef(null);
 
   const handleFileUpload = (e) => {
     const file = e.target.files?.[0];
@@ -76,6 +84,37 @@ export default function StopsEditor({
 
         {/* Toolbar Buttons */}
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-mono">
+          {/* Undo / Redo Controls */}
+          <div className="flex items-center border border-theme-border bg-theme-surface mr-1">
+            <button
+              onClick={onUndo}
+              disabled={!canUndo}
+              className={`px-2 py-1.5 flex items-center gap-1 transition-colors ${
+                canUndo
+                  ? 'hover:bg-theme-elevated text-theme-text'
+                  : 'text-theme-muted opacity-40 cursor-not-allowed'
+              }`}
+              title="Undo stop edit (Ctrl+Z)"
+            >
+              <Undo2 className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Undo</span>
+            </button>
+            <div className="w-[1px] h-4 bg-theme-border" />
+            <button
+              onClick={onRedo}
+              disabled={!canRedo}
+              className={`px-2 py-1.5 flex items-center gap-1 transition-colors ${
+                canRedo
+                  ? 'hover:bg-theme-elevated text-theme-text'
+                  : 'text-theme-muted opacity-40 cursor-not-allowed'
+              }`}
+              title="Redo stop edit (Ctrl+Shift+Z or Ctrl+Y)"
+            >
+              <Redo2 className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Redo</span>
+            </button>
+          </div>
+
           <input
             type="file"
             ref={fileInputRef}
@@ -86,24 +125,65 @@ export default function StopsEditor({
           <button
             onClick={() => fileInputRef.current?.click()}
             className="px-2.5 py-1.5 bg-theme-surface border border-theme-border hover:bg-theme-elevated text-theme-text font-medium"
+            title="Import stops CSV or JSON"
           >
-            Import
+            Import Stops
           </button>
           <button
             onClick={handleExportCSV}
             className="px-2.5 py-1.5 bg-theme-surface border border-theme-border hover:bg-theme-elevated text-theme-text font-medium"
+            title="Export stops as CSV"
           >
             CSV
           </button>
           <button
             onClick={handleExportJSON}
             className="px-2.5 py-1.5 bg-theme-surface border border-theme-border hover:bg-theme-elevated text-theme-text font-medium"
+            title="Export stops as JSON"
           >
             JSON
           </button>
+
+          {/* Full Plan Export / Import (Phase 3) */}
+          {onExportFullPlan && (
+            <button
+              onClick={onExportFullPlan}
+              className="px-2.5 py-1.5 bg-theme-surface border border-theme-border hover:bg-theme-elevated text-theme-accent font-medium flex items-center gap-1"
+              title="Export complete plan (stops + config + failures) as JSON"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Export Plan</span>
+            </button>
+          )}
+
+          {onImportFullPlan && (
+            <>
+              <input
+                type="file"
+                ref={planFileInputRef}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) onImportFullPlan(file);
+                  e.target.value = '';
+                }}
+                accept=".json,application/json"
+                className="hidden"
+              />
+              <button
+                onClick={() => planFileInputRef.current?.click()}
+                className="px-2.5 py-1.5 bg-theme-surface border border-theme-border hover:bg-theme-elevated text-theme-accent font-medium flex items-center gap-1"
+                title="Import complete plan JSON file"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>Import Plan</span>
+              </button>
+            </>
+          )}
+
           <button
-            onClick={onResetStops}
+            onClick={onResetToDefault || onResetStops}
             className="px-2.5 py-1.5 bg-theme-surface border border-theme-border hover:bg-theme-accentBg text-theme-error font-medium"
+            title="Clear stored data and reload defaults"
           >
             Reset
           </button>
@@ -138,6 +218,7 @@ export default function StopsEditor({
               <th className="px-3 py-2.5">X Coord</th>
               <th className="px-3 py-2.5">Y Coord</th>
               <th className="px-3 py-2.5">Packages</th>
+              <th className="px-3 py-2.5">Service (min)</th>
               <th className="px-3 py-2.5">Window Start</th>
               <th className="px-3 py-2.5">Window End</th>
               <th className="px-3 py-2.5 text-center">Status</th>
@@ -185,6 +266,15 @@ export default function StopsEditor({
                       value={stop.packages}
                       onChange={(e) => onUpdateStop(index, 'packages', parseInt(e.target.value, 10) || 1)}
                       className="w-16 px-2 py-1 font-bold text-theme-accent border border-theme-border bg-theme-surface focus:border-theme-accent focus:outline-none"
+                    />
+                  </td>
+                  <td className="px-3 py-2">
+                    <input
+                      type="number"
+                      min="0"
+                      value={stop.service_time !== undefined && stop.service_time !== null ? stop.service_time : 2}
+                      onChange={(e) => onUpdateStop(index, 'service_time', Math.max(0, parseInt(e.target.value, 10) || 0))}
+                      className="w-16 px-2 py-1 text-theme-text border border-theme-border bg-theme-surface focus:border-theme-accent focus:outline-none"
                     />
                   </td>
                   <td className="px-3 py-2">

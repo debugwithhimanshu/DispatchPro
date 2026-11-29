@@ -59,6 +59,8 @@ export default function ScenarioControls({
             { label: 'Capacity', key: 'capacity', type: 'number', min: 1, width: 'w-16' },
             { label: 'Departure', key: 'departureTime', type: 'time', width: 'w-28' },
             { label: 'Service (min)', key: 'serviceTime', type: 'number', min: 0, width: 'w-20' },
+            { label: 'Fuel (₹/u)', key: 'fuelCost', type: 'number', min: 0, width: 'w-20' },
+            { label: 'Fixed (₹)', key: 'fixedCost', type: 'number', min: 0, width: 'w-20' },
           ].map(({ label, key, type, min, max, width }) => (
             <div key={key}>
               <label className="block text-xs font-medium text-slate-500 mb-1">{label}</label>

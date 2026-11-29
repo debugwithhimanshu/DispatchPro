@@ -1,8 +1,10 @@
 import React from 'react';
 
-export default function StopTimeline({ strategyData, selectedStrategyName }) {
+export default function StopTimeline({ strategyData, selectedStrategyName, config }) {
   const routes = strategyData?.routes || [];
   const unassigned = strategyData?.metrics?.unassignedStops || [];
+  const fuelCost = config?.fuelCost ?? 10;
+  const fixedCost = config?.fixedCost ?? 50;
 
   return (
     <section className="mb-8 border border-theme-border bg-theme-surface p-5 transition-colors">
@@ -29,7 +31,7 @@ export default function StopTimeline({ strategyData, selectedStrategyName }) {
                 Rider {rIdx + 1} Itinerary (Departure: {route.departureTime} → Return: {route.returnTimeFormatted})
               </span>
               <span className="text-theme-muted">
-                Load: <strong className="text-theme-text">{route.totalPackages}/{route.capacity} pkgs</strong> | Route Distance: <strong className="text-theme-text">{route.totalDistance} units</strong>
+                Load: <strong className="text-theme-text">{route.totalPackages}/{route.capacity} pkgs</strong> | Route Distance: <strong className="text-theme-text">{route.totalDistance} units</strong> | Cost: <strong className="text-theme-text">₹{(route.totalDistance * fuelCost + fixedCost).toLocaleString('en-IN')}</strong>
               </span>
             </div>
 

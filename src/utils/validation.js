@@ -70,6 +70,13 @@ export function validateStops(stops) {
       errors.push(`${prefix}Packages must be a positive integer (>= 1).`);
     }
 
+    if (stop.service_time !== undefined && stop.service_time !== null && stop.service_time !== '') {
+      const st = Number(stop.service_time);
+      if (isNaN(st) || st < 0) {
+        errors.push(`${prefix}Service time must be a non-negative number.`);
+      }
+    }
+
     const startMins = timeToMinutes(stop.window_start);
     const endMins = timeToMinutes(stop.window_end);
     if (startMins > endMins) {

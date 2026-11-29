@@ -1,8 +1,9 @@
 import React from 'react';
 import { Package, Navigation, AlertTriangle, ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
 
-export default function RiderRouteCard({ riderIndex, route, showLegDetails, onToggleLegDetails }) {
+export default function RiderRouteCard({ riderIndex, route, showLegDetails, onToggleLegDetails, fuelCost = 10, fixedCost = 50 }) {
   const isOverCapacity = route.isCapacityExceeded;
+  const riderCost = route ? (Number(route.totalDistance || 0) * Number(fuelCost) + Number(fixedCost)) : 0;
 
   return (
     <div className={`rounded-lg border bg-white mb-2 overflow-hidden ${isOverCapacity ? 'border-red-300' : 'border-slate-200'}`}>
@@ -16,6 +17,9 @@ export default function RiderRouteCard({ riderIndex, route, showLegDetails, onTo
           <span className="text-xs text-slate-400 font-mono">{route.departureTime} → {route.returnTimeFormatted}</span>
         </div>
         <div className="flex items-center gap-2 text-xs">
+          <span className="flex items-center gap-0.5 text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+            ₹{riderCost.toLocaleString('en-IN')}
+          </span>
           <span className={`flex items-center gap-1 font-medium ${isOverCapacity ? 'text-red-600' : 'text-slate-600'}`}>
             <Package className="w-3 h-3" />{route.totalPackages}/{route.capacity}
           </span>

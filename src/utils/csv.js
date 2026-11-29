@@ -28,6 +28,7 @@ export function parseCSV(csvText) {
   const pkgCol = headers.indexOf('packages');
   const wsCol = headers.indexOf('window_start');
   const weCol = headers.indexOf('window_end');
+  const stCol = headers.indexOf('service_time');
 
   const stops = [];
 
@@ -37,29 +38,46 @@ export function parseCSV(csvText) {
       throw new Error(`Row ${i + 1} has insufficient columns (found ${rawCols.length}, expected ${headers.length}).`);
     }
 
-    stops.push({
+    const stopObj = {
       stop_id: rawCols[idCol],
       x: Number(rawCols[xCol]),
       y: Number(rawCols[yCol]),
       packages: Number(rawCols[pkgCol]),
       window_start: rawCols[wsCol],
       window_end: rawCols[weCol]
-    });
+    };
+
+    if (stCol !== -1 && rawCols[stCol] !== undefined && rawCols[stCol] !== '') {
+      stopObj.service_time = Number(rawCols[stCol]);
+    }
+
+    stops.push(stopObj);
   }
 
   return stops;
 }
 
 export function exportToCSV(stops) {
+  const hasServiceTime = stops.some(s => s.service_time !== undefined && s.service_time !== null && s.service_time !== '');
   const headers = ['stop_id', 'x', 'y', 'packages', 'window_start', 'window_end'];
-  const rows = stops.map(s => [
-    s.stop_id,
-    s.x,
-    s.y,
-    s.packages,
-    s.window_start,
-    s.window_end
-  ].join(','));
+  if (hasServiceTime) {
+    headers.push('service_time');
+  }
+
+  const rows = stops.map(s => {
+    const cols = [
+      s.stop_id,
+      s.x,
+      s.y,
+      s.packages,
+      s.window_start,
+      s.window_end
+    ];
+    if (hasServiceTime) {
+      cols.push(s.service_time !== undefined ? s.service_time : 2);
+    }
+    return cols.join(',');
+  });
 
   return [headers.join(','), ...rows].join('\n');
 }

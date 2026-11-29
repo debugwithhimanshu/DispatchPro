@@ -1,19 +1,29 @@
 import React from 'react';
-import { Printer, ArrowLeft } from 'lucide-react';
+import { Printer, ArrowLeft, Download } from 'lucide-react';
+import { downloadDriverManifestPDF } from '../utils/pdfExport.js';
 
 export default function DispatchPrintSheet({
   strategyData,
   selectedStrategyName,
   scenarioName,
-  onBack
+  onBack,
+  config
 }) {
   const routes = strategyData?.routes || [];
   const metrics = strategyData?.metrics || {};
 
+  const handleDownloadPDF = () => {
+    downloadDriverManifestPDF({
+      strategyData,
+      scenarioName,
+      config
+    });
+  };
+
   return (
     <div className="bg-[#FFFEFA] text-[#242520] p-8 max-w-4xl mx-auto my-6 border border-[#DAD6CC] shadow-2xs font-mono print:m-0 print:p-0 print:border-none print:shadow-none">
       {/* Top Action Bar (hidden on print) */}
-      <div className="no-print flex items-center justify-between pb-4 mb-6 border-b border-[#DAD6CC]">
+      <div className="no-print flex items-center justify-between pb-4 mb-6 border-b border-[#DAD6CC] gap-2 flex-wrap">
         <button
           onClick={onBack}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border border-[#DAD6CC] bg-[#F5F2EB] text-[#242520] hover:bg-[#EAE6DC]"
@@ -22,13 +32,24 @@ export default function DispatchPrintSheet({
           <span>Back to Control Center</span>
         </button>
 
-        <button
-          onClick={() => window.print()}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-[#C65332] hover:bg-[#A94429] text-[#FFFEFA] uppercase tracking-wider"
-        >
-          <Printer className="w-4 h-4" />
-          <span>Print Manifests (window.print)</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleDownloadPDF}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold border border-[#242520] bg-[#242520] hover:bg-[#383933] text-[#FFFEFA] uppercase tracking-wider transition-colors shadow-2xs"
+            title="Export clean offline PDF document using jsPDF"
+          >
+            <Download className="w-4 h-4 text-[#C65332]" />
+            <span>Download PDF</span>
+          </button>
+
+          <button
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-[#C65332] hover:bg-[#A94429] text-[#FFFEFA] uppercase tracking-wider transition-colors shadow-2xs"
+          >
+            <Printer className="w-4 h-4" />
+            <span>Print Manifests</span>
+          </button>
+        </div>
       </div>
 
       {/* Manifest Header (Always print-friendly white paper) */}
@@ -52,11 +73,12 @@ export default function DispatchPrintSheet({
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-4 gap-2 p-2.5 bg-[#F5F2EB] border border-[#DAD6CC] text-xs">
+        <div className="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-2 p-2.5 bg-[#F5F2EB] border border-[#DAD6CC] text-xs">
           <div>Distance: <strong>{metrics.totalDistance} units</strong></div>
           <div>Demand: <strong>{metrics.totalDemandPackages} pkgs</strong></div>
           <div>Assigned: <strong>{metrics.totalAssignedPackages} pkgs</strong></div>
-          <div>Late Stops: <strong className={metrics.totalLateStops > 0 ? 'text-[#B83C32]' : 'text-[#287653]'}>{metrics.totalLateStops}</strong></div>
+          <div>Late: <strong className={metrics.totalLateStops > 0 ? 'text-[#B83C32]' : 'text-[#287653]'}>{metrics.totalLateStops}</strong></div>
+          <div>Cost: <strong>₹{((metrics.totalDistance || 0) * (config?.fuelCost ?? 10) + routes.length * (config?.fixedCost ?? 50)).toLocaleString('en-IN')}</strong></div>
         </div>
       </div>
 

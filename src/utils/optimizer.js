@@ -58,7 +58,10 @@ export function calculateRoute(orderedStops = [], options = {}) {
 
     const waitMinutes = rawArrival < windowStartMins ? windowStartMins - rawArrival : 0;
     const serviceStart = rawArrival + waitMinutes;
-    const serviceEnd = serviceStart + serviceDuration;
+    const stopServiceTime = (stop.service_time !== undefined && stop.service_time !== null && stop.service_time !== '' && !isNaN(Number(stop.service_time)))
+      ? Number(stop.service_time)
+      : serviceDuration;
+    const serviceEnd = serviceStart + stopServiceTime;
 
     // Lateness calculation: serviceStart > windowEnd is LATE
     const isLate = serviceStart > windowEndMins;
@@ -91,6 +94,7 @@ export function calculateRoute(orderedStops = [], options = {}) {
       waitMinutes,
       serviceStartTime: serviceStart,
       serviceStartTimeFormatted: minutesToTime(serviceStart),
+      serviceTime: stopServiceTime,
       serviceEndTime: serviceEnd,
       serviceEndTimeFormatted: minutesToTime(serviceEnd),
       windowStart: stop.window_start,
@@ -447,6 +451,174 @@ function apply2Opt(stops, options) {
 }
 
 /**
+ * Clarke-Wright Savings Algorithm with 2-opt route refinement.
+ * For each pair of stops (i, j): savings s(i,j) = d(depot, i) + d(depot, j) - d(i, j)
+ * Greedily merges routes respecting rider capacity, then refines each route with apply2Opt.
+ * Labeled clearly as heuristic.
+ *
+ * @param {Array} stops
+ * @param {Object} options
+ * @returns {Object} Strategy solution
+ */
+export function buildClarkeWrightSolution(stops = [], options = {}) {
+  const depot = options.depot || { x: 0, y: 0 };
+  const numRiders = options.riderCount || 2;
+  const capacity = options.capacity !== undefined ? options.capacity : 4;
+
+  const validStops = stops.filter(s => s && !s.isFailed);
+  if (validStops.length === 0) {
+    const emptyRoutes = Array.from({ length: numRiders }, () => calculateRoute([], options));
+    const metrics = calculateRouteMetrics(emptyRoutes, stops, []);
+    return {
+      strategyName: 'Clarke-Wright Savings',
+      strategyType: 'heuristic',
+      isExact: false,
+      isHeuristicMode: true,
+      notes: ['No stops to route.'],
+      routes: emptyRoutes,
+      metrics
+    };
+  }
+
+  // Filter stops that independently exceed vehicle capacity
+  const routableStops = [];
+  const unassigned = [];
+  validStops.forEach(s => {
+    const pkgs = Number(s.packages) || 0;
+    if (pkgs > capacity) {
+      unassigned.push({ ...s, reason: `Demand (${pkgs} pkgs) exceeds rider capacity (${capacity}).` });
+    } else {
+      routableStops.push(s);
+    }
+  });
+
+  // 1. Initial configuration: each stop forms an individual route [s]
+  let currentRoutes = routableStops.map(s => [s]);
+
+  // 2. Compute savings s(i, j) = d(depot, i) + d(depot, j) - d(i, j)
+  const savings = [];
+  for (let i = 0; i < routableStops.length; i++) {
+    for (let j = i + 1; j < routableStops.length; j++) {
+      const sI = routableStops[i];
+      const sJ = routableStops[j];
+      const d0I = manhattanDistance(depot, sI);
+      const d0J = manhattanDistance(depot, sJ);
+      const dIJ = manhattanDistance(sI, sJ);
+      const sav = d0I + d0J - dIJ;
+      savings.push({
+        stopIdA: sI.stop_id,
+        stopIdB: sJ.stop_id,
+        stopA: sI,
+        stopB: sJ,
+        savings: sav
+      });
+    }
+  }
+
+  // Sort savings descending
+  savings.sort((a, b) => b.savings - a.savings);
+
+  // Helper to compute total packages in a route
+  const getRoutePackages = (route) => route.reduce((sum, s) => sum + (Number(s.packages) || 0), 0);
+
+  // 3. Greedily merge routes
+  for (const { stopIdA, stopIdB } of savings) {
+    const routeIndexA = currentRoutes.findIndex(r => r.some(s => s.stop_id === stopIdA));
+    const routeIndexB = currentRoutes.findIndex(r => r.some(s => s.stop_id === stopIdB));
+
+    if (routeIndexA === -1 || routeIndexB === -1 || routeIndexA === routeIndexB) {
+      continue;
+    }
+
+    const routeA = currentRoutes[routeIndexA];
+    const routeB = currentRoutes[routeIndexB];
+
+    // Check capacity feasibility
+    const totalPkgs = getRoutePackages(routeA) + getRoutePackages(routeB);
+    if (totalPkgs > capacity) {
+      continue;
+    }
+
+    // Check if stopIdA and stopIdB are at exterior endpoints
+    const isAStart = routeA[0].stop_id === stopIdA;
+    const isAEnd = routeA[routeA.length - 1].stop_id === stopIdA;
+    const isBStart = routeB[0].stop_id === stopIdB;
+    const isBEnd = routeB[routeB.length - 1].stop_id === stopIdB;
+
+    if ((!isAStart && !isAEnd) || (!isBStart && !isBEnd)) {
+      continue;
+    }
+
+    let mergedRoute = null;
+    if (isAEnd && isBStart) {
+      mergedRoute = [...routeA, ...routeB];
+    } else if (isAEnd && isBEnd) {
+      mergedRoute = [...routeA, ...[...routeB].reverse()];
+    } else if (isAStart && isBStart) {
+      mergedRoute = [...[...routeA].reverse(), ...routeB];
+    } else if (isAStart && isBEnd) {
+      mergedRoute = [...routeB, ...routeA];
+    }
+
+    if (mergedRoute) {
+      const higherIdx = Math.max(routeIndexA, routeIndexB);
+      const lowerIdx = Math.min(routeIndexA, routeIndexB);
+      currentRoutes.splice(higherIdx, 1);
+      currentRoutes.splice(lowerIdx, 1);
+      currentRoutes.push(mergedRoute);
+    }
+  }
+
+  // 4. Respect fleet limit (numRiders)
+  // Sort routes by total packages descending, then by count
+  currentRoutes.sort((rA, rB) => {
+    const pkgA = getRoutePackages(rA);
+    const pkgB = getRoutePackages(rB);
+    if (pkgB !== pkgA) return pkgB - pkgA;
+    return rA.length - rB.length;
+  });
+
+  const finalRoutesStops = [];
+  for (let i = 0; i < currentRoutes.length; i++) {
+    if (i < numRiders) {
+      finalRoutesStops.push(currentRoutes[i]);
+    } else {
+      currentRoutes[i].forEach(s => {
+        unassigned.push({
+          ...s,
+          reason: `Fleet rider limit (${numRiders} riders) reached under Clarke-Wright heuristic.`
+        });
+      });
+    }
+  }
+
+  while (finalRoutesStops.length < numRiders) {
+    finalRoutesStops.push([]);
+  }
+
+  // 5. Refine each route with 2-opt and calculate metrics
+  const calculatedRoutes = finalRoutesStops.map(stList => {
+    const refined = apply2Opt(stList, options);
+    return calculateRoute(refined, options);
+  });
+
+  const metrics = calculateRouteMetrics(calculatedRoutes, stops, unassigned);
+
+  return {
+    strategyName: 'Clarke-Wright Savings',
+    strategyType: 'heuristic',
+    isExact: false,
+    isHeuristicMode: true,
+    notes: [
+      'Clarke-Wright Savings Heuristic: Merges routes by max savings s(i,j) = d(0,i) + d(0,j) - d(i,j).',
+      'Capacity-constrained greedy merge followed by 2-opt route refinement.'
+    ],
+    routes: calculatedRoutes,
+    metrics
+  };
+}
+
+/**
  * Builds Optimal strategy:
  * If stops.length <= 8: Exhaustive exact search across all assignments and permutations.
  * Lexicographical objective:
@@ -463,24 +635,49 @@ export function buildOptimalSolution(stops = [], options = {}) {
   const capacity = options.capacity !== undefined ? options.capacity : 4;
 
   if (stops.length > 8) {
-    // Large problem: Use NN + 2-opt local search
+    // Large problem: Evaluate both Nearest-Neighbor + 2-opt and Clarke-Wright + 2-opt, picking best
     const nnSolution = buildNearestNeighborSolution(stops, options);
-    const optimizedRoutes = nnSolution.routes.map(r => {
+    const cwSolution = buildClarkeWrightSolution(stops, options);
+
+    const nnOptRoutes = nnSolution.routes.map(r => {
       const optStops = apply2Opt(r.orderedStops, options);
       return calculateRoute(optStops, options);
     });
-    const metrics = calculateRouteMetrics(optimizedRoutes, stops, nnSolution.metrics.unassignedStops);
+    const nnMetrics = calculateRouteMetrics(nnOptRoutes, stops, nnSolution.metrics.unassignedStops);
+
+    const cwOptRoutes = cwSolution.routes.map(r => {
+      const optStops = apply2Opt(r.orderedStops, options);
+      return calculateRoute(optStops, options);
+    });
+    const cwMetrics = calculateRouteMetrics(cwOptRoutes, stops, cwSolution.metrics.unassignedStops);
+
+    // Lexicographical comparison: 1. Max packages, 2. Min distance, 3. Min late stops
+    let useCw = false;
+    if (cwMetrics.totalAssignedPackages > nnMetrics.totalAssignedPackages) {
+      useCw = true;
+    } else if (cwMetrics.totalAssignedPackages === nnMetrics.totalAssignedPackages) {
+      if (cwMetrics.totalDistance < nnMetrics.totalDistance) {
+        useCw = true;
+      } else if (cwMetrics.totalDistance === nnMetrics.totalDistance && cwMetrics.totalLateStops < nnMetrics.totalLateStops) {
+        useCw = true;
+      }
+    }
+
+    const chosenRoutes = useCw ? cwOptRoutes : nnOptRoutes;
+    const chosenMetrics = useCw ? cwMetrics : nnMetrics;
+    const chosenName = useCw ? 'Optimal (Clarke-Wright Heuristic)' : 'Optimal (2-Opt Heuristic)';
+    const chosenNote = useCw
+      ? 'Heuristic, not guaranteed optimal: Stop count exceeds 8 stops. Computed using Clarke-Wright Savings with 2-opt route refinement.'
+      : 'Heuristic, not guaranteed optimal: Stop count exceeds 8 stops. Computed using Nearest Neighbor with 2-opt route refinement.';
 
     return {
-      strategyName: 'Optimal (2-Opt Heuristic)',
+      strategyName: chosenName,
       strategyType: 'heuristic',
       isExact: false,
       isHeuristicMode: true,
-      notes: [
-        'Heuristic, not guaranteed optimal: Stop count exceeds exact-search limit of 8 stops. Computed using Nearest Neighbor + 2-opt route refinement.'
-      ],
-      routes: optimizedRoutes,
-      metrics
+      notes: [chosenNote],
+      routes: chosenRoutes,
+      metrics: chosenMetrics
     };
   }
 
@@ -630,6 +827,7 @@ export function optimizeRoutes(stops = [], options = {}) {
 
   const baseline = buildBaseline(stops, options);
   const nearestNeighbor = buildNearestNeighborSolution(stops, options);
+  const clarkeWright = buildClarkeWrightSolution(stops, options);
   const optimal = buildOptimalSolution(stops, options);
 
   const baselineDistance = baseline.isValid ? baseline.metrics.totalDistance : null;
@@ -647,6 +845,7 @@ export function optimizeRoutes(stops = [], options = {}) {
     errors: [],
     baseline,
     nearestNeighbor,
+    clarkeWright,
     optimal,
     improvement
   };

@@ -4,9 +4,12 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 export default function StrategyComparison({
   optimizationResult,
   selectedStrategy,
-  onSelectStrategy
+  onSelectStrategy,
+  config
 }) {
   const [expandedLegs, setExpandedLegs] = useState({});
+  const fuelCost = config?.fuelCost ?? 10;
+  const fixedCost = config?.fixedCost ?? 50;
 
   if (!optimizationResult || !optimizationResult.isValid) {
     return (
@@ -21,7 +24,7 @@ export default function StrategyComparison({
     );
   }
 
-  const { baseline, nearestNeighbor, optimal, improvement } = optimizationResult;
+  const { baseline, nearestNeighbor, clarkeWright, optimal, improvement } = optimizationResult;
 
   const toggleLegDetails = (key) => {
     setExpandedLegs(prev => ({ ...prev, [key]: !prev[key] }));
@@ -45,10 +48,18 @@ export default function StrategyComparison({
       isExact: false
     },
     {
+      id: 'clarkeWright',
+      title: 'Clarke-Wright',
+      label: 'SAVINGS HEURISTIC',
+      subtitle: 'Capacity Merging + 2-Opt',
+      data: clarkeWright,
+      isExact: false
+    },
+    {
       id: 'optimal',
-      title: optimal.isExact ? 'Optimal' : 'Optimal (2-Opt)',
-      label: optimal.isExact ? 'EXACT SEARCH' : 'HEURISTIC (2-OPT)',
-      subtitle: optimal.isExact ? 'Global Min Distance' : 'Nearest-Neighbor + 2-Opt',
+      title: optimal.isExact ? 'Optimal' : 'Optimal (Heuristic)',
+      label: optimal.isExact ? 'EXACT SEARCH' : 'HEURISTIC (MULTI-SEARCH)',
+      subtitle: optimal.isExact ? 'Global Min Distance' : 'Best Heuristic Solution',
       data: optimal,
       isExact: optimal.isExact
     }
@@ -63,7 +74,7 @@ export default function StrategyComparison({
             03 / STRATEGY EVALUATION
           </div>
           <h2 className="text-xl font-bold tracking-tight text-theme-text">
-            Three strategies. One measurable result.
+            Four strategies. One measurable result.
           </h2>
         </div>
         <div className="text-xs font-mono text-theme-muted">
@@ -71,8 +82,8 @@ export default function StrategyComparison({
         </div>
       </div>
 
-      {/* 3 Aligned Comparison Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      {/* 4 Aligned Comparison Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {strategies.map((strat) => {
           const isSelected = selectedStrategy === strat.id;
           const metrics = strat.data?.metrics || {};
@@ -156,7 +167,7 @@ export default function StrategyComparison({
                       <div className="flex justify-between items-center mb-1 text-[11px]">
                         <span className="font-bold text-theme-text">Rider {rIdx + 1}</span>
                         <span className="text-theme-muted">
-                          {route.totalPackages}/{route.capacity} pkgs • {route.totalDistance}u
+                          {route.totalPackages}/{route.capacity} pkgs • {route.totalDistance}u • ₹{(route.totalDistance * fuelCost + fixedCost).toLocaleString('en-IN')}
                         </span>
                       </div>
 

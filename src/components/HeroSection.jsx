@@ -46,17 +46,17 @@ export default function HeroSection({
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0 w-full sm:w-auto">
           <button
             onClick={onOptimize}
-            className="inline-flex items-center gap-2 bg-theme-text hover:opacity-90 text-theme-bg px-4 py-2 text-xs font-mono uppercase tracking-wider font-semibold transition-opacity"
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 bg-theme-text hover:opacity-90 text-theme-bg px-4 py-2.5 text-xs font-mono uppercase tracking-wider font-semibold transition-opacity"
           >
             <span>Optimize Routes</span>
             <ArrowRight className="w-3.5 h-3.5 text-theme-accent" />
           </button>
           <button
             onClick={onVerify}
-            className="inline-flex items-center gap-1.5 bg-theme-surface hover:bg-theme-secondary text-theme-text border border-theme-border px-3.5 py-2 text-xs font-mono uppercase tracking-wider font-semibold transition-colors"
+            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 bg-theme-surface hover:bg-theme-secondary text-theme-text border border-theme-border px-3.5 py-2.5 text-xs font-mono uppercase tracking-wider font-semibold transition-colors"
           >
             <CheckCircle2 className="w-3.5 h-3.5 text-theme-success" />
             <span>Run Verification</span>

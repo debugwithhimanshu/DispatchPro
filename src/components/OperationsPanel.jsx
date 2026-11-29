@@ -47,7 +47,7 @@ export default function OperationsPanel({
               max="5"
               value={config.riderCount}
               onChange={(e) => onUpdateConfig('riderCount', parseInt(e.target.value, 10) || 1)}
-              className="w-full px-2.5 py-1.5 border border-theme-border bg-theme-secondary text-theme-text font-bold focus:border-theme-accent focus:outline-none"
+              className="w-full min-h-[44px] px-2.5 py-2 border border-theme-border bg-theme-secondary text-theme-text font-bold text-xs focus:border-theme-accent focus:outline-none"
             />
           </div>
 
@@ -60,7 +60,7 @@ export default function OperationsPanel({
               min="1"
               value={config.capacity}
               onChange={(e) => onUpdateConfig('capacity', parseInt(e.target.value, 10) || 1)}
-              className="w-full px-2.5 py-1.5 border border-theme-border bg-theme-secondary text-theme-text font-bold focus:border-theme-accent focus:outline-none"
+              className="w-full min-h-[44px] px-2.5 py-2 border border-theme-border bg-theme-secondary text-theme-text font-bold text-xs focus:border-theme-accent focus:outline-none"
             />
           </div>
 
@@ -72,7 +72,7 @@ export default function OperationsPanel({
               type="time"
               value={config.departureTime}
               onChange={(e) => onUpdateConfig('departureTime', e.target.value)}
-              className="w-full px-2.5 py-1.5 border border-theme-border bg-theme-secondary text-theme-text font-bold focus:border-theme-accent focus:outline-none"
+              className="w-full min-h-[44px] px-2.5 py-2 border border-theme-border bg-theme-secondary text-theme-text font-bold text-xs focus:border-theme-accent focus:outline-none"
             />
           </div>
 
@@ -85,7 +85,7 @@ export default function OperationsPanel({
               min="0"
               value={config.serviceTime}
               onChange={(e) => onUpdateConfig('serviceTime', parseInt(e.target.value, 10) || 0)}
-              className="w-full px-2.5 py-1.5 border border-theme-border bg-theme-secondary text-theme-text font-bold focus:border-theme-accent focus:outline-none"
+              className="w-full min-h-[44px] px-2.5 py-2 border border-theme-border bg-theme-secondary text-theme-text font-bold text-xs focus:border-theme-accent focus:outline-none"
             />
           </div>
 
@@ -99,7 +99,7 @@ export default function OperationsPanel({
               step="1"
               value={config.fuelCost ?? 10}
               onChange={(e) => onUpdateConfig('fuelCost', Math.max(0, parseFloat(e.target.value) || 0))}
-              className="w-full px-2.5 py-1.5 border border-theme-border bg-theme-secondary text-theme-text font-bold focus:border-theme-accent focus:outline-none"
+              className="w-full min-h-[44px] px-2.5 py-2 border border-theme-border bg-theme-secondary text-theme-text font-bold text-xs focus:border-theme-accent focus:outline-none"
             />
           </div>
 
@@ -113,7 +113,7 @@ export default function OperationsPanel({
               step="5"
               value={config.fixedCost ?? 50}
               onChange={(e) => onUpdateConfig('fixedCost', Math.max(0, parseFloat(e.target.value) || 0))}
-              className="w-full px-2.5 py-1.5 border border-theme-border bg-theme-secondary text-theme-text font-bold focus:border-theme-accent focus:outline-none"
+              className="w-full min-h-[44px] px-2.5 py-2 border border-theme-border bg-theme-secondary text-theme-text font-bold text-xs focus:border-theme-accent focus:outline-none"
             />
           </div>
         </div>
@@ -201,7 +201,7 @@ export default function OperationsPanel({
       <div className="pt-2 space-y-2">
         <button
           onClick={onOptimize}
-          className="w-full inline-flex items-center justify-center gap-2 bg-theme-accent hover:bg-theme-accentHover text-theme-surface py-2.5 px-4 text-xs font-mono uppercase tracking-widest font-semibold transition-colors shadow-2xs"
+          className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-theme-accent hover:bg-theme-accentHover text-theme-surface py-2.5 px-4 text-xs font-mono uppercase tracking-widest font-semibold transition-colors shadow-2xs"
         >
           <span>Recalculate Optimizer</span>
           <ArrowRight className="w-3.5 h-3.5" />
@@ -211,7 +211,7 @@ export default function OperationsPanel({
           {onOpenSavedPlans && (
             <button
               onClick={onOpenSavedPlans}
-              className="inline-flex items-center justify-center gap-1.5 border border-theme-border bg-theme-secondary hover:bg-theme-surface py-2 px-2 text-xs font-mono uppercase tracking-wider font-semibold text-theme-text transition-colors"
+              className="min-h-[44px] inline-flex items-center justify-center gap-1.5 border border-theme-border bg-theme-secondary hover:bg-theme-surface py-2 px-2 text-xs font-mono uppercase tracking-wider font-semibold text-theme-text transition-colors"
               title="Save snapshot, load or compare plans"
             >
               <Bookmark className="w-3.5 h-3.5 text-theme-accent" />
@@ -222,7 +222,7 @@ export default function OperationsPanel({
           {onDownloadPDF && (
             <button
               onClick={onDownloadPDF}
-              className="inline-flex items-center justify-center gap-1.5 border border-theme-border bg-theme-secondary hover:bg-theme-surface py-2 px-2 text-xs font-mono uppercase tracking-wider font-semibold text-theme-text transition-colors"
+              className="min-h-[44px] inline-flex items-center justify-center gap-1.5 border border-theme-border bg-theme-secondary hover:bg-theme-surface py-2 px-2 text-xs font-mono uppercase tracking-wider font-semibold text-theme-text transition-colors"
               title="Download Driver Manifest PDF"
             >
               <Download className="w-3.5 h-3.5 text-theme-accent" />
@@ -236,7 +236,7 @@ export default function OperationsPanel({
           {onExportFullPlan && (
             <button
               onClick={onExportFullPlan}
-              className="inline-flex items-center justify-center gap-1.5 border border-theme-border bg-theme-surface hover:bg-theme-elevated py-2 px-2 text-xs font-mono uppercase tracking-wider font-semibold text-theme-text transition-colors"
+              className="min-h-[44px] inline-flex items-center justify-center gap-1.5 border border-theme-border bg-theme-surface hover:bg-theme-elevated py-2 px-2 text-xs font-mono uppercase tracking-wider font-semibold text-theme-text transition-colors"
               title="Export complete plan JSON file"
             >
               <FileJson className="w-3.5 h-3.5 text-theme-accent" />
@@ -259,7 +259,7 @@ export default function OperationsPanel({
               />
               <button
                 onClick={() => planFileInputRef.current?.click()}
-                className="inline-flex items-center justify-center gap-1.5 border border-theme-border bg-theme-surface hover:bg-theme-elevated py-2 px-2 text-xs font-mono uppercase tracking-wider font-semibold text-theme-text transition-colors"
+                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 border border-theme-border bg-theme-surface hover:bg-theme-elevated py-2 px-2 text-xs font-mono uppercase tracking-wider font-semibold text-theme-text transition-colors"
                 title="Import complete plan JSON file"
               >
                 <Upload className="w-3.5 h-3.5 text-theme-accent" />
@@ -272,7 +272,7 @@ export default function OperationsPanel({
         {onResetToDefault && (
           <button
             onClick={onResetToDefault}
-            className="w-full inline-flex items-center justify-center gap-2 border border-theme-border bg-theme-surface hover:bg-theme-accentBg hover:text-theme-error hover:border-theme-error py-2 px-3 text-xs font-mono uppercase tracking-wider font-medium text-theme-muted transition-colors"
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 border border-theme-border bg-theme-surface hover:bg-theme-accentBg hover:text-theme-error hover:border-theme-error py-2 px-3 text-xs font-mono uppercase tracking-wider font-medium text-theme-muted transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset to Default Data</span>

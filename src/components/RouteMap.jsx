@@ -24,6 +24,45 @@ export default function RouteMap({
     { stroke: isDark ? '#D89868' : '#8B5A2B', bg: isDark ? 'bg-[#D89868]' : 'bg-[#8B5A2B]', name: 'Rider 4' }
   ];
 
+  // Theme-aware tokens for SVG canvas rendering
+  const mapTheme = useMemo(() => {
+    if (isDark) {
+      return {
+        canvasBg: 'bg-[#181916]',
+        canvasBorder: 'border-[#353630]',
+        gridLine: '#2E2F29',
+        axisLine: '#4E5045',
+        tickText: '#A4A299',
+        depotBoxFill: '#F4F0E8',
+        depotBoxStroke: '#181916',
+        depotText: '#F4F0E8',
+        stopText: '#F4F0E8',
+        stopSubtext: '#A4A299',
+        stopStroke: '#22231F',
+        badgeBg: '#181916',
+        badgeBorder: '#FFB020',
+        badgeText: '#FFB020'
+      };
+    } else {
+      return {
+        canvasBg: 'bg-[#FAF8F3]',
+        canvasBorder: 'border-[#DAD6CC]',
+        gridLine: '#E4DFD3',
+        axisLine: '#B0ABA0',
+        tickText: '#77766F',
+        depotBoxFill: '#242520',
+        depotBoxStroke: '#242520',
+        depotText: '#242520',
+        stopText: '#242520',
+        stopSubtext: '#6A6963',
+        stopStroke: '#FFFFFF',
+        badgeBg: '#242520',
+        badgeBorder: '#C65332',
+        badgeText: '#FFFFFF'
+      };
+    }
+  }, [isDark]);
+
   // Drag stop state
   const [draggingStopId, setDraggingStopId] = useState(null);
   const [dragPos, setDragPos] = useState(null); // { x: dataX, y: dataY }
@@ -114,7 +153,7 @@ export default function RouteMap({
 
   const handlePointerDownStop = (e, stop) => {
     if (isAddStopMode) return;
-    if (e.button !== 0) return; // left click only
+    if (e.pointerType === 'mouse' && e.button !== 0) return; // left click only for mouse; allow touch/pen
     e.preventDefault();
     e.stopPropagation();
 
@@ -377,11 +416,11 @@ export default function RouteMap({
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-w-full">
           {/* Add Stop Mode Toggle Button */}
           <button
             onClick={() => setIsAddStopMode(!isAddStopMode)}
-            className={`px-3 py-1.5 text-xs font-mono uppercase font-bold tracking-wider border transition-colors flex items-center gap-1.5 ${
+            className={`min-h-[40px] px-3 py-1.5 text-xs font-mono uppercase font-bold tracking-wider border transition-colors flex items-center gap-1.5 ${
               isAddStopMode
                 ? 'bg-theme-accent text-theme-surface border-theme-accent shadow-sm'
                 : 'border-theme-border bg-theme-secondary text-theme-text hover:bg-theme-surface'
@@ -393,10 +432,10 @@ export default function RouteMap({
           </button>
 
           {/* Strategy Switcher with Live Distance */}
-          <div className="flex items-center border border-theme-border bg-theme-secondary p-0.5 text-xs font-mono">
+          <div className="flex items-center overflow-x-auto max-w-full border border-theme-border bg-theme-secondary p-0.5 text-xs font-mono whitespace-nowrap">
             <button
               onClick={() => onSelectStrategy('baseline')}
-              className={`px-2.5 py-1.5 transition-colors uppercase font-medium ${
+              className={`min-h-[36px] px-2.5 py-1.5 transition-colors uppercase font-medium ${
                 selectedStrategy === 'baseline'
                   ? 'bg-theme-text text-theme-bg font-bold'
                   : 'text-theme-muted hover:text-theme-text'
@@ -406,7 +445,7 @@ export default function RouteMap({
             </button>
             <button
               onClick={() => onSelectStrategy('nearestNeighbor')}
-              className={`px-2.5 py-1.5 transition-colors uppercase font-medium ${
+              className={`min-h-[36px] px-2.5 py-1.5 transition-colors uppercase font-medium ${
                 selectedStrategy === 'nearestNeighbor'
                   ? 'bg-theme-text text-theme-bg font-bold'
                   : 'text-theme-muted hover:text-theme-text'
@@ -416,7 +455,7 @@ export default function RouteMap({
             </button>
             <button
               onClick={() => onSelectStrategy('clarkeWright')}
-              className={`px-2.5 py-1.5 transition-colors uppercase font-medium ${
+              className={`min-h-[36px] px-2.5 py-1.5 transition-colors uppercase font-medium ${
                 selectedStrategy === 'clarkeWright'
                   ? 'bg-theme-text text-theme-bg font-bold'
                   : 'text-theme-muted hover:text-theme-text'
@@ -426,7 +465,7 @@ export default function RouteMap({
             </button>
             <button
               onClick={() => onSelectStrategy('optimal')}
-              className={`px-2.5 py-1.5 transition-colors uppercase font-medium ${
+              className={`min-h-[36px] px-2.5 py-1.5 transition-colors uppercase font-medium ${
                 selectedStrategy === 'optimal'
                   ? 'bg-theme-accent text-theme-surface font-bold'
                   : 'text-theme-muted hover:text-theme-text'
@@ -435,7 +474,7 @@ export default function RouteMap({
               Optimal
             </button>
 
-            <div className="px-2.5 py-1.5 font-bold text-theme-text border-l border-theme-border tabular-nums">
+            <div className="min-h-[36px] flex items-center px-2.5 py-1 font-bold text-theme-text border-l border-theme-border tabular-nums">
               {totalDistance}u
             </div>
           </div>
@@ -443,12 +482,12 @@ export default function RouteMap({
       </div>
 
       {/* Feature 3: Route Playback & Simulation Controls Bar */}
-      <div className="mb-3 px-3 py-2 bg-theme-secondary border border-theme-border flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
-        <div className="flex items-center gap-2">
+      <div className="mb-3 px-3 py-2 bg-theme-secondary border border-theme-border flex flex-wrap items-center justify-between gap-2.5 text-xs font-mono">
+        <div className="flex items-center gap-1.5 flex-wrap">
           {/* Play / Pause */}
           <button
             onClick={handleTogglePlay}
-            className={`p-1.5 border font-bold flex items-center gap-1 transition-colors ${
+            className={`min-h-[40px] px-3 py-1.5 border font-bold flex items-center gap-1 transition-colors ${
               isPlaying
                 ? 'bg-theme-accent text-theme-surface border-theme-accent'
                 : 'bg-theme-surface border-theme-border text-theme-text hover:bg-theme-elevated'
@@ -456,13 +495,13 @@ export default function RouteMap({
             title={isPlaying ? 'Pause animation' : 'Play route simulation'}
           >
             {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            <span className="hidden sm:inline">{isPlaying ? 'Pause' : 'Play'}</span>
+            <span>{isPlaying ? 'Pause' : 'Play'}</span>
           </button>
 
           {/* Reset button */}
           <button
             onClick={handleResetAnimation}
-            className="p-1.5 border border-theme-border bg-theme-surface text-theme-muted hover:text-theme-text hover:bg-theme-elevated transition-colors"
+            className="min-h-[40px] p-2 border border-theme-border bg-theme-surface text-theme-muted hover:text-theme-text hover:bg-theme-elevated transition-colors"
             title="Reset to departure time"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -474,7 +513,7 @@ export default function RouteMap({
               <button
                 key={spd}
                 onClick={() => setPlaybackSpeed(spd)}
-                className={`px-2 py-1 font-bold transition-colors ${
+                className={`min-h-[40px] px-2.5 py-1 font-bold transition-colors ${
                   playbackSpeed === spd
                     ? 'bg-theme-text text-theme-bg'
                     : 'text-theme-muted hover:text-theme-text'
@@ -487,9 +526,9 @@ export default function RouteMap({
         </div>
 
         {/* Time Clock Display & Scrub Slider */}
-        <div className="flex-1 min-w-[200px] flex items-center gap-2.5">
-          <div className="flex items-center gap-1 font-bold text-theme-text bg-theme-surface border border-theme-border px-2 py-1 tabular-nums shrink-0">
-            <Clock className="w-3 h-3 text-theme-accent" />
+        <div className="w-full sm:flex-1 sm:w-auto min-w-[200px] flex items-center gap-2">
+          <div className="min-h-[36px] flex items-center gap-1 font-bold text-theme-text bg-theme-surface border border-theme-border px-2 py-1 tabular-nums shrink-0">
+            <Clock className="w-3.5 h-3.5 text-theme-accent" />
             <span>{minutesToTime(simTime)}</span>
           </div>
 
@@ -503,11 +542,11 @@ export default function RouteMap({
               setIsPlaying(false);
               setSimTime(parseFloat(e.target.value));
             }}
-            className="flex-1 accent-theme-accent cursor-pointer h-1.5 bg-theme-border"
+            className="flex-1 accent-theme-accent cursor-pointer h-2 bg-theme-border"
             title="Drag to scrub timeline"
           />
 
-          <span className="text-[10px] text-theme-muted tabular-nums shrink-0 hidden sm:inline">
+          <span className="text-[11px] text-theme-muted tabular-nums shrink-0 hidden sm:inline">
             {minutesToTime(maxReturnMinutes)}
           </span>
         </div>
@@ -528,9 +567,9 @@ export default function RouteMap({
         </div>
       </div>
 
-      {/* Charcoal Canvas Map */}
+      {/* Map Canvas */}
       <div
-        className={`relative bg-[#1D1E1A] dark:bg-[#151613] border border-[#353630] dark:border-[#2C2D26] overflow-hidden flex justify-center items-center flex-1 min-h-[380px] sm:min-h-[440px] ${
+        className={`relative ${mapTheme.canvasBg} border ${mapTheme.canvasBorder} overflow-hidden flex justify-center items-center flex-1 min-h-[320px] sm:min-h-[440px] transition-colors ${
           isAddStopMode ? 'cursor-crosshair' : 'cursor-default'
         }`}
         onClick={handleMapClick}
@@ -573,7 +612,7 @@ export default function RouteMap({
               y1={pad / 2}
               x2={toSvgX(x)}
               y2={height - pad / 2}
-              stroke="#2E2F29"
+              stroke={mapTheme.gridLine}
               strokeDasharray="2,2"
               strokeWidth="1"
             />
@@ -585,7 +624,7 @@ export default function RouteMap({
               y1={toSvgY(y)}
               x2={width - pad / 2}
               y2={toSvgY(y)}
-              stroke="#2E2F29"
+              stroke={mapTheme.gridLine}
               strokeDasharray="2,2"
               strokeWidth="1"
             />
@@ -597,7 +636,7 @@ export default function RouteMap({
             y1={pad / 2}
             x2={toSvgX(0)}
             y2={height - pad / 2}
-            stroke="#45463D"
+            stroke={mapTheme.axisLine}
             strokeWidth="1.5"
           />
           <line
@@ -605,7 +644,7 @@ export default function RouteMap({
             y1={toSvgY(0)}
             x2={width - pad / 2}
             y2={toSvgY(0)}
-            stroke="#45463D"
+            stroke={mapTheme.axisLine}
             strokeWidth="1.5"
           />
 
@@ -615,7 +654,7 @@ export default function RouteMap({
               key={`tx-${x}`}
               x={toSvgX(x)}
               y={height - pad / 3}
-              fill="#7E7C74"
+              fill={mapTheme.tickText}
               fontSize="10"
               fontFamily="monospace"
               textAnchor="middle"
@@ -628,7 +667,7 @@ export default function RouteMap({
               key={`ty-${y}`}
               x={pad / 3}
               y={toSvgY(y) + 3}
-              fill="#7E7C74"
+              fill={mapTheme.tickText}
               fontSize="10"
               fontFamily="monospace"
               textAnchor="middle"
@@ -678,12 +717,12 @@ export default function RouteMap({
             transform={`translate(${toSvgX(depot.x)}, ${toSvgY(depot.y)})`}
             data-no-add="true"
           >
-            <rect x="-7" y="-7" width="14" height="14" fill="#F4F0E8" stroke="#181916" strokeWidth="2" />
+            <rect x="-7" y="-7" width="14" height="14" fill={mapTheme.depotBoxFill} stroke={mapTheme.depotBoxStroke} strokeWidth="2" />
             <rect x="-3" y="-3" width="6" height="6" fill={isDark ? '#E27A55' : '#C65332'} />
             <text
               x="0"
               y="-12"
-              fill="#F4F0E8"
+              fill={mapTheme.depotText}
               fontSize="10"
               fontWeight="bold"
               fontFamily="monospace"
@@ -742,8 +781,8 @@ export default function RouteMap({
                       strokeWidth="2"
                       strokeDasharray="4 2"
                     />
-                    <rect x="-30" y="-38" width="60" height="18" fill="#181916" stroke="#FFB020" strokeWidth="1.2" rx="3" />
-                    <text x="0" y="-25" fill="#FFB020" fontSize="10" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+                    <rect x="-30" y="-38" width="60" height="18" fill={mapTheme.badgeBg} stroke={mapTheme.badgeBorder} strokeWidth="1.2" rx="3" />
+                    <text x="0" y="-25" fill={mapTheme.badgeText} fontSize="10" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
                       ({curDataX}, {curDataY})
                     </text>
                   </g>
@@ -771,13 +810,13 @@ export default function RouteMap({
                 <circle
                   r={isDragging ? 10 : 7.5}
                   fill={isUnassigned ? '#55544E' : isLate ? (isDark ? '#F08078' : '#B83C32') : (riderColor?.stroke || '#77766F')}
-                  stroke={isDragging ? '#FFB020' : isBeingServed ? '#FFB020' : '#F4F0E8'}
+                  stroke={isDragging ? '#FFB020' : isBeingServed ? '#FFB020' : mapTheme.stopStroke}
                   strokeWidth={isDragging ? '2.5' : isBeingServed ? '2.5' : '1.5'}
                 />
                 <text
                   x="0"
                   y="-11"
-                  fill={isDragging ? '#FFB020' : isBeingServed ? '#FFB020' : isLate ? '#FF8A80' : '#F4F0E8'}
+                  fill={isDragging ? '#FFB020' : isBeingServed ? '#FFB020' : isLate ? (isDark ? '#FF8A80' : '#B83C32') : mapTheme.stopText}
                   fontSize="11"
                   fontWeight="bold"
                   fontFamily="sans-serif"
@@ -788,7 +827,7 @@ export default function RouteMap({
                 <text
                   x="0"
                   y="17"
-                  fill="#A4A299"
+                  fill={mapTheme.stopSubtext}
                   fontSize="8.5"
                   fontFamily="monospace"
                   textAnchor="middle"

@@ -438,7 +438,7 @@ function MainApp() {
   };
 
   return (
-    <div className="min-h-screen bg-theme-bg text-theme-text flex flex-col font-sans transition-colors selection:bg-theme-accentBg selection:text-theme-accent">
+    <div className="min-h-screen bg-theme-bg text-theme-text flex flex-col font-sans transition-colors selection:bg-theme-accentBg selection:text-theme-accent overflow-x-hidden">
       {/* 1. Header & Navigation */}
       <Header
         activeTab={activeTab}
@@ -447,7 +447,7 @@ function MainApp() {
         onOpenSavedPlans={() => setIsSavedPlansModalOpen(true)}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 overflow-x-hidden">
         {/* PRINT SHEET TAB */}
         {activeTab === 'print' && (
           <DispatchPrintSheet

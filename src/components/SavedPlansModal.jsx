@@ -152,38 +152,47 @@ export default function SavedPlansModal({
         <div className="flex border-b border-theme-border bg-theme-surface text-xs font-bold">
           <button
             onClick={() => setActiveTab('list')}
-            className={`flex-1 py-2.5 px-4 uppercase tracking-wider flex items-center justify-center gap-2 border-b-2 transition-colors ${
+            className={`flex-1 min-h-[44px] py-2.5 px-2 sm:px-4 uppercase tracking-wider flex items-center justify-center gap-1.5 sm:gap-2 border-b-2 transition-colors ${
               activeTab === 'list'
                 ? 'border-theme-accent text-theme-accent bg-theme-accentBg/20'
                 : 'border-transparent text-theme-muted hover:text-theme-text'
             }`}
           >
-            <FolderOpen className="w-4 h-4" />
-            <span>Saved Plans ({plans.length})</span>
+            <FolderOpen className="w-4 h-4 shrink-0" />
+            <span>
+              <span className="hidden sm:inline">Saved Plans</span>
+              <span className="sm:hidden">Plans</span> ({plans.length})
+            </span>
           </button>
 
           <button
             onClick={() => setActiveTab('save')}
-            className={`flex-1 py-2.5 px-4 uppercase tracking-wider flex items-center justify-center gap-2 border-b-2 transition-colors ${
+            className={`flex-1 min-h-[44px] py-2.5 px-2 sm:px-4 uppercase tracking-wider flex items-center justify-center gap-1.5 sm:gap-2 border-b-2 transition-colors ${
               activeTab === 'save'
                 ? 'border-theme-accent text-theme-accent bg-theme-accentBg/20'
                 : 'border-transparent text-theme-muted hover:text-theme-text'
             }`}
           >
-            <BookmarkPlus className="w-4 h-4" />
-            <span>Save Current Snapshot</span>
+            <BookmarkPlus className="w-4 h-4 shrink-0" />
+            <span>
+              <span className="hidden sm:inline">Save Current Snapshot</span>
+              <span className="sm:hidden">Save</span>
+            </span>
           </button>
 
           <button
             onClick={() => setActiveTab('compare')}
-            className={`flex-1 py-2.5 px-4 uppercase tracking-wider flex items-center justify-center gap-2 border-b-2 transition-colors ${
+            className={`flex-1 min-h-[44px] py-2.5 px-2 sm:px-4 uppercase tracking-wider flex items-center justify-center gap-1.5 sm:gap-2 border-b-2 transition-colors ${
               activeTab === 'compare'
                 ? 'border-theme-accent text-theme-accent bg-theme-accentBg/20'
                 : 'border-transparent text-theme-muted hover:text-theme-text'
             }`}
           >
-            <ArrowLeftRight className="w-4 h-4" />
-            <span>Compare Plans</span>
+            <ArrowLeftRight className="w-4 h-4 shrink-0" />
+            <span>
+              <span className="hidden sm:inline">Compare Plans</span>
+              <span className="sm:hidden">Compare</span>
+            </span>
           </button>
         </div>
 
@@ -241,13 +250,13 @@ export default function SavedPlansModal({
                         <div className="flex items-center gap-2 shrink-0">
                           <button
                             onClick={() => handleApplyPlan(p)}
-                            className="px-3 py-1.5 bg-theme-accent hover:bg-theme-accentHover text-theme-surface font-bold text-xs uppercase tracking-wider transition-colors shadow-2xs"
+                            className="min-h-[44px] px-3.5 py-2 bg-theme-accent hover:bg-theme-accentHover text-theme-surface font-bold text-xs uppercase tracking-wider transition-colors shadow-2xs"
                           >
                             Load Plan
                           </button>
                           <button
                             onClick={(e) => handleDeletePlan(p.id, e)}
-                            className="p-1.5 border border-theme-border text-theme-muted hover:text-theme-error hover:border-theme-error transition-colors"
+                            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 border border-theme-border text-theme-muted hover:text-theme-error hover:border-theme-error transition-colors"
                             title="Delete snapshot"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -273,7 +282,7 @@ export default function SavedPlansModal({
                   placeholder="e.g. Scenario A - Fleet 2 Riders 4 Cap"
                   value={planName}
                   onChange={(e) => setPlanName(e.target.value)}
-                  className="w-full px-3 py-2 border border-theme-border bg-theme-secondary text-theme-text font-bold text-xs focus:border-theme-accent focus:outline-none"
+                  className="w-full min-h-[44px] px-3 py-2 border border-theme-border bg-theme-secondary text-theme-text font-bold text-xs focus:border-theme-accent focus:outline-none"
                   autoFocus
                 />
               </div>
@@ -301,7 +310,7 @@ export default function SavedPlansModal({
 
               <button
                 type="submit"
-                className="w-full py-2.5 px-4 bg-theme-text text-theme-bg font-bold text-xs uppercase tracking-widest hover:opacity-90 transition-opacity"
+                className="w-full min-h-[44px] py-2.5 px-4 bg-theme-text text-theme-bg font-bold text-xs uppercase tracking-widest hover:opacity-90 transition-opacity"
               >
                 Confirm & Save Snapshot
               </button>
@@ -320,7 +329,7 @@ export default function SavedPlansModal({
               ) : (
                 <div className="space-y-4">
                   {/* Selectors */}
-                  <div className="grid grid-cols-2 gap-4 text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                     <div>
                       <label className="block uppercase tracking-wider text-theme-muted font-bold mb-1">
                         Select Plan A
@@ -328,7 +337,7 @@ export default function SavedPlansModal({
                       <select
                         value={effectivePlanAId}
                         onChange={(e) => setSelectedPlanAId(e.target.value)}
-                        className="w-full px-2.5 py-1.5 border border-theme-border bg-theme-secondary text-theme-text font-bold focus:border-theme-accent focus:outline-none"
+                        className="w-full min-h-[44px] px-2.5 py-1.5 border border-theme-border bg-theme-secondary text-theme-text font-bold focus:border-theme-accent focus:outline-none"
                       >
                         {plans.map(p => (
                           <option key={p.id} value={p.id}>{p.name}</option>
@@ -343,7 +352,7 @@ export default function SavedPlansModal({
                       <select
                         value={effectivePlanBId}
                         onChange={(e) => setSelectedPlanBId(e.target.value)}
-                        className="w-full px-2.5 py-1.5 border border-theme-border bg-theme-secondary text-theme-text font-bold focus:border-theme-accent focus:outline-none"
+                        className="w-full min-h-[44px] px-2.5 py-1.5 border border-theme-border bg-theme-secondary text-theme-text font-bold focus:border-theme-accent focus:outline-none"
                       >
                         {plans.map(p => (
                           <option key={p.id} value={p.id}>{p.name}</option>

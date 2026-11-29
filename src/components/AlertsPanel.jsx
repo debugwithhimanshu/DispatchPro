@@ -3,19 +3,19 @@ import { AlertCircle, AlertTriangle, Info, CheckCircle2 } from 'lucide-react';
 
 const STYLES = {
   danger: {
-    wrap: 'bg-red-50 border-red-200 text-red-800',
-    icon: <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />,
-    title: 'text-red-800',
+    wrap: 'bg-theme-accentBg border-theme-error text-theme-error',
+    icon: <AlertCircle className="w-4 h-4 text-theme-error shrink-0 mt-0.5" />,
+    title: 'text-theme-error',
   },
   warning: {
-    wrap: 'bg-amber-50 border-amber-200 text-amber-800',
-    icon: <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />,
-    title: 'text-amber-800',
+    wrap: 'bg-theme-secondary border-theme-warning text-theme-warning',
+    icon: <AlertTriangle className="w-4 h-4 text-theme-warning shrink-0 mt-0.5" />,
+    title: 'text-theme-warning',
   },
   info: {
-    wrap: 'bg-blue-50 border-blue-200 text-blue-800',
-    icon: <Info className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />,
-    title: 'text-blue-800',
+    wrap: 'bg-theme-secondary border-theme-border text-theme-text',
+    icon: <Info className="w-4 h-4 text-theme-accent shrink-0 mt-0.5" />,
+    title: 'text-theme-text',
   },
 };
 
@@ -72,21 +72,21 @@ export default function AlertsPanel({
 
   if (alerts.length === 0) {
     return (
-      <div className="flex items-center gap-2.5 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 mb-6 text-xs text-emerald-700">
-        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+      <div className="flex items-center gap-2.5 bg-theme-elevated border border-theme-border px-4 py-3 mb-6 text-xs text-theme-success font-mono">
+        <CheckCircle2 className="w-4 h-4 text-theme-success shrink-0" />
         <span><strong>System OK.</strong> All stops assigned, on-time windows met, no warnings.</span>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-4 mb-6">
+    <div className="bg-theme-surface border border-theme-border p-4 mb-6 transition-colors font-mono">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
-          <AlertTriangle className="w-4 h-4 text-amber-500" />
+        <h3 className="text-sm font-semibold text-theme-text flex items-center gap-1.5 font-sans">
+          <AlertTriangle className="w-4 h-4 text-theme-warning" />
           Alerts
         </h3>
-        <span className="text-xs font-semibold text-slate-500">{alerts.length} issue{alerts.length > 1 ? 's' : ''}</span>
+        <span className="text-xs font-semibold text-theme-muted">{alerts.length} issue{alerts.length > 1 ? 's' : ''}</span>
       </div>
       <div className="space-y-2">
         {alerts.map((alert, idx) => {

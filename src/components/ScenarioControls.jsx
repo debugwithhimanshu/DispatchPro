@@ -2,7 +2,7 @@ import React from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 
 const inputCls =
-  'w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-md bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors';
+  'w-full min-h-[44px] px-2.5 py-1.5 text-xs font-mono border border-theme-border bg-theme-secondary text-theme-text font-bold focus:border-theme-accent focus:outline-none transition-colors';
 
 const SCENARIOS = [
   { id: 'A', label: 'Scenario A', desc: 'Default (Cap 4)', handler: 'A' },
@@ -21,27 +21,27 @@ export default function ScenarioControls({
   const handlers = { A: onLoadScenarioA, B: onLoadScenarioB, C: onLoadScenarioC };
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-4 mb-6">
+    <div className="bg-theme-surface border border-theme-border p-4 mb-6 transition-colors font-mono">
       <div className="flex flex-col md:flex-row md:items-center gap-5">
 
         {/* Scenarios */}
         <div className="flex-1">
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-            <SlidersHorizontal className="w-3.5 h-3.5" /> Preset Scenarios
+          <p className="text-xs font-semibold text-theme-muted uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <SlidersHorizontal className="w-3.5 h-3.5 text-theme-accent" /> Preset Scenarios
           </p>
           <div className="flex flex-wrap gap-2">
             {SCENARIOS.map(sc => (
               <button
                 key={sc.id}
                 onClick={handlers[sc.id]}
-                className={`px-3 py-1.5 text-sm rounded-md border transition-colors ${
+                className={`min-h-[44px] px-3 py-1.5 text-xs border transition-colors flex items-center gap-1.5 ${
                   currentScenario === sc.id
-                    ? 'bg-indigo-600 text-white border-indigo-600 font-semibold'
-                    : 'bg-white text-slate-600 border-slate-300 hover:border-slate-400 hover:text-slate-900'
+                    ? 'bg-theme-accent text-theme-surface border-theme-accent font-bold'
+                    : 'bg-theme-secondary text-theme-text border-theme-border hover:bg-theme-elevated'
                 }`}
               >
-                {sc.label}
-                <span className={`ml-1.5 text-xs ${currentScenario === sc.id ? 'text-indigo-200' : 'text-slate-400'}`}>
+                <span>{sc.label}</span>
+                <span className={`text-[10px] ${currentScenario === sc.id ? 'opacity-80' : 'text-theme-muted'}`}>
                   {sc.desc}
                 </span>
               </button>
@@ -50,20 +50,20 @@ export default function ScenarioControls({
         </div>
 
         {/* Divider */}
-        <div className="hidden md:block w-px h-12 bg-slate-200" />
+        <div className="hidden md:block w-px h-12 bg-theme-border" />
 
         {/* Config inputs */}
-        <div className="flex flex-wrap items-end gap-4">
+        <div className="flex flex-wrap items-end gap-3 sm:gap-4">
           {[
-            { label: 'Riders', key: 'riderCount', type: 'number', min: 1, max: 5, width: 'w-16' },
-            { label: 'Capacity', key: 'capacity', type: 'number', min: 1, width: 'w-16' },
+            { label: 'Riders', key: 'riderCount', type: 'number', min: 1, max: 5, width: 'w-20' },
+            { label: 'Capacity', key: 'capacity', type: 'number', min: 1, width: 'w-20' },
             { label: 'Departure', key: 'departureTime', type: 'time', width: 'w-28' },
-            { label: 'Service (min)', key: 'serviceTime', type: 'number', min: 0, width: 'w-20' },
-            { label: 'Fuel (₹/u)', key: 'fuelCost', type: 'number', min: 0, width: 'w-20' },
-            { label: 'Fixed (₹)', key: 'fixedCost', type: 'number', min: 0, width: 'w-20' },
+            { label: 'Service (min)', key: 'serviceTime', type: 'number', min: 0, width: 'w-24' },
+            { label: 'Fuel (₹/u)', key: 'fuelCost', type: 'number', min: 0, width: 'w-24' },
+            { label: 'Fixed (₹)', key: 'fixedCost', type: 'number', min: 0, width: 'w-24' },
           ].map(({ label, key, type, min, max, width }) => (
             <div key={key}>
-              <label className="block text-xs font-medium text-slate-500 mb-1">{label}</label>
+              <label className="block text-[11px] uppercase tracking-wider text-theme-muted mb-1">{label}</label>
               <input
                 type={type}
                 min={min}
